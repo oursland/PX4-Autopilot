@@ -40,8 +40,8 @@ if(NOT TARGET OpticalFlow)
         GIT_TAG master
         PREFIX ${CMAKE_BINARY_DIR}/OpticalFlow
         INSTALL_DIR ${CMAKE_BINARY_DIR}/OpticalFlow/install
-        CMAKE_ARGS -DCMAKE_INSTALL_PREFIX=<INSTALL_DIR>
-        BUILD_BYPRODUCTS ${CMAKE_BINARY_DIR}/OpticalFlow/install/lib/libOpticalFlow.so
+        CMAKE_ARGS -DCMAKE_INSTALL_PREFIX=<INSTALL_DIR> -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+        BUILD_BYPRODUCTS ${CMAKE_BINARY_DIR}/OpticalFlow/install/lib/libOpticalFlow.dylib
         UPDATE_DISCONNECTED ON
         BUILD_ALWAYS OFF
         STEP_TARGETS build
@@ -49,5 +49,5 @@ if(NOT TARGET OpticalFlow)
 
     ExternalProject_Get_Property(OpticalFlow install_dir)
     set(OpticalFlow_INCLUDE_DIRS ${install_dir}/include CACHE INTERNAL "")
-    set(OpticalFlow_LIBS ${install_dir}/lib/libOpticalFlow.so CACHE INTERNAL "")
+    set(OpticalFlow_LIBS ${install_dir}/lib/libOpticalFlow.dylib CACHE INTERNAL "")
 endif()

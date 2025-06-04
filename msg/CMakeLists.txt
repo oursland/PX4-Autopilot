@@ -438,7 +438,7 @@ if(CONFIG_LIB_CDRSTREAM)
 	MESSAGE(STATUS "Configuring idlc :" ${CMAKE_CURRENT_BINARY_DIR}/idlc)
 	file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/idlc)
 	execute_process(COMMAND ${CMAKE_COMMAND} ${PX4_SOURCE_DIR}/src/lib/cdrstream/cyclonedds
-			-DCMAKE_C_COMPILER=/usr/bin/gcc
+			-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
 			-DBUILD_EXAMPLES=OFF
 			WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/idlc
 			RESULT_VARIABLE CMD_ERROR
@@ -564,6 +564,6 @@ if(CONFIG_MODULES_ZENOH)
 		WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 		VERBATIM
 		)
-		add_library(zenoh_topics ${PX4_BINARY_DIR}/src/modules/zenoh/uorb_pubsub_factory.hpp)
+		add_custom_target(zenoh_topics DEPENDS ${PX4_BINARY_DIR}/src/modules/zenoh/uorb_pubsub_factory.hpp)
 		set_target_properties(zenoh_topics PROPERTIES LINKER_LANGUAGE CXX)
 endif()

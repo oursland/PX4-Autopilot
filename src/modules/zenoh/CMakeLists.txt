@@ -126,6 +126,6 @@ px4_add_module(
 			-Wno-address-of-packed-member
 			-Wno-double-promotion
 			-Wno-unused
-			-DZENOH_LINUX
+			-DZENOH_MACOS
 			-D_Bool=int8_t
 )

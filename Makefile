@@ -129,7 +129,7 @@ else
 	BUILD_DIR_SUFFIX :=
 endif
 
-CMAKE_ARGS ?=
+CMAKE_ARGS ?= -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
 # additional config parameters passed to cmake
 ifdef EXTERNAL_MODULES_LOCATION
