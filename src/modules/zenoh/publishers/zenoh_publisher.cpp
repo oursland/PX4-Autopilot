@@ -44,8 +44,8 @@
 
 Zenoh_Publisher::Zenoh_Publisher()
 {
-	attachment.sequence_number = 0;
-	attachment.rmw_gid_size = RMW_GID_STORAGE_SIZE;
+	rmw_attachment.sequence_number = 0;
+	rmw_attachment.rmw_gid_size = RMW_GID_STORAGE_SIZE;
 }
 
 Zenoh_Publisher::~Zenoh_Publisher()
@@ -73,7 +73,7 @@ int Zenoh_Publisher::declare_publisher(z_owned_session_t s, const char *keyexpr,
 		return -1;
 	}
 
-	memcpy(attachment.rmw_gid, gid, RMW_GID_STORAGE_SIZE);
+	memcpy(rmw_attachment.rmw_gid, gid, RMW_GID_STORAGE_SIZE);
 
 	return 0;
 }
@@ -83,13 +83,26 @@ int8_t Zenoh_Publisher::publish(const uint8_t *buf, int size)
 	z_publisher_put_options_t options;
 	z_publisher_put_options_default(&options);
 
-	attachment.sequence_number++;
-	attachment.time = hrt_absolute_time();
+	rmw_attachment.sequence_number++;
+	rmw_attachment.time = hrt_absolute_time();
 
-	z_owned_bytes_t z_attachment;
-	z_bytes_from_static_buf(&z_attachment, (const uint8_t *)&attachment, RMW_ATTACHEMENT_SIZE);
+	z_owned_bytes_t attachment;
+	z_bytes_empty(&attachment);
 
-	options.attachment = z_move(z_attachment);
+	ze_owned_serializer_t serializer;
+	ze_serializer_empty(&serializer);
+
+	ze_serializer_serialize_str(z_loan_mut(serializer), "sequence_number");
+	ze_serializer_serialize_int64(z_loan_mut(serializer), rmw_attachment.sequence_number);
+
+	ze_serializer_serialize_str(z_loan_mut(serializer), "source_timestamp");
+	ze_serializer_serialize_int64(z_loan_mut(serializer), rmw_attachment.time);
+
+	ze_serializer_serialize_str(z_loan_mut(serializer), "source_gid");
+	ze_serializer_serialize_buf(z_loan_mut(serializer), rmw_attachment.rmw_gid, 16);
+
+	ze_serializer_finish(z_move(serializer), &attachment);
+	options.attachment = z_move(attachment);
 
 	z_owned_bytes_t payload;
 	z_bytes_copy_from_buf(&payload, buf, size);
