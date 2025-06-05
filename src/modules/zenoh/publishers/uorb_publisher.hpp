@@ -77,6 +77,11 @@ public:
 		uint8_t buf[_uorb_meta->o_size + 4 + CDR_SAFETY_MARGIN];
 		memcpy(buf, ros2_header, sizeof(ros2_header));
 
+		// printf("publishing %s\n", _uorb_meta->o_name);
+		if(_uorb_meta->o_name == "vehicle_status") {
+			printf("publishing vehicle_status\n");
+		}
+
 		dds_ostream_t os;
 		os.m_buffer = buf;
 		os.m_index = (uint32_t)sizeof(ros2_header);

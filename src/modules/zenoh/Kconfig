@@ -8,7 +8,7 @@ menuconfig MODULES_ZENOH
 if MODULES_ZENOH
     config ZENOH_DEBUG
         int "Zenoh debug level"
-        default 0
+        default 2
         help
             Set Zenoh debug level
             0: NONE
