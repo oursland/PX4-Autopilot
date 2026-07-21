@@ -953,6 +953,12 @@ private:
 	// Declarations used to control use of the EKF-GSF yaw estimator
 	bool isYawFailure() const;
 
+	// True while magnetometer heading fusion is the active yaw reference and has
+	// fused recently: a large EKF-vs-GSF yaw disagreement then indicates a GSF
+	// error (yaw is unobservable to it without horizontal acceleration), not a
+	// yaw failure of the main filter
+	bool isMagHeadingHealthy() const;
+
 	// Resets the main Nav EKf yaw to the estimator from the EKF-GSF yaw estimator
 	// Returns true if the reset was successful
 	bool resetYawToEKFGSF();

@@ -106,7 +106,8 @@ void Ekf::controlGpsFusion(const imuSample &imu_delayed)
 
 		bool do_vel_pos_reset = false;
 
-		if (!_control_status.flags.gnss_fault && _control_status.flags.in_air && isYawFailure()) {
+		if (!_control_status.flags.gnss_fault && _control_status.flags.in_air && isYawFailure()
+		    && !isMagHeadingHealthy()) {
 			const bool velocity_fusion_failure =  _aid_src_gnss_vel.innovation_rejected
 							      && isTimedOut(_time_last_hor_vel_fuse, _params.EKFGSF_reset_delay)
 							      && (_time_last_hor_vel_fuse > _time_last_on_ground_us);
@@ -528,6 +529,28 @@ bool Ekf::isYawFailure() const
 	const float yaw_error = wrap_pi(euler_yaw - _yawEstimator.getYaw());
 
 	return fabsf(yaw_error) > math::radians(25.f);
+}
+
+bool Ekf::isMagHeadingHealthy() const
+{
+#if defined(CONFIG_EKF2_MAGNETOMETER)
+
+	if (_params.ekf2_gsf_maggrd == 0) {
+		return false;
+	}
+
+	// While the magnetometer anchors the heading and keeps passing its innovation
+	// checks, the yaw estimate cannot have failed the way the emergency reset
+	// assumes; overwriting it with the mag-free EKF-GSF estimate (and declaring
+	// the mag faulty as a side effect) would trade a healthy absolute reference
+	// for one that is unobservable without horizontal acceleration and can
+	// re-converge confidently on a wrong solution at accel-sign transitions.
+	return (_control_status.flags.mag_hdg || _control_status.flags.mag_3D)
+	       && isRecent(_aid_src_mag.time_last_fuse, _params.EKFGSF_reset_delay);
+
+#else
+	return false;
+#endif // CONFIG_EKF2_MAGNETOMETER
 }
 
 bool Ekf::resetYawToEKFGSF()

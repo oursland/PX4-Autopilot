@@ -182,6 +182,20 @@ parameters:
       decimal: 1
       unit: s
       reboot_required: true
+    EKF2_GSF_MAGGRD:
+      description:
+        short: Guard the EKF-GSF emergency yaw reset while magnetometer heading is healthy
+        long: 'When enabled, the in-flight emergency yaw reset to the EKF-GSF estimate
+          is suppressed while magnetometer heading fusion is active and has fused
+          within the emergency-reset evidence window. In that state a large
+          disagreement between the main filter and the mag-free EKF-GSF estimator
+          indicates an EKF-GSF error (its yaw is unobservable without horizontal
+          acceleration and it can re-converge confidently on a wrong solution at
+          acceleration sign transitions), so resetting would overwrite a healthy
+          mag-anchored heading and disable the magnetometer. Set to 0 to restore
+          the legacy behavior of resetting regardless of magnetometer health.'
+      type: boolean
+      default: 1
     EKF2_GSF_TAS:
       description:
         short: Default value of true airspeed used in EKF-GSF AHRS calculation
